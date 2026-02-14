@@ -1,0 +1,888 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AgroGuide AI - Maharashtra Agricultural Advisor</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary-green: #2D5016;
+            --secondary-green: #4A7C2F;
+            --accent-gold: #F4A623;
+            --earth-brown: #6B4423;
+            --sky-blue: #4A90E2;
+            --alert-red: #D32F2F;
+            --background: #F8F9F5;
+            --card-bg: #FFFFFF;
+            --text-dark: #2C2C2C;
+            --text-light: #666666;
+            --border: #E0E0E0;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #F8F9F5 0%, #E8F5E9 100%);
+            color: var(--text-dark);
+            line-height: 1.6;
+            min-height: 100vh;
+        }
+
+        /* Header */
+        .header {
+            background: linear-gradient(135deg, var(--primary-green) 0%, var(--secondary-green) 100%);
+            color: white;
+            padding: 1.5rem 2rem;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        .header-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            font-size: 1.8rem;
+            font-weight: bold;
+        }
+
+        .logo-icon {
+            font-size: 2.5rem;
+        }
+
+        .offline-badge {
+            background: rgba(255,255,255,0.2);
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        /* Container */
+        .container {
+            max-width: 1200px;
+            margin: 2rem auto;
+            padding: 0 1rem;
+        }
+
+        /* Welcome Section */
+        .welcome-section {
+            background: white;
+            padding: 2rem;
+            border-radius: 16px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            margin-bottom: 2rem;
+            text-align: center;
+        }
+
+        .welcome-section h1 {
+            color: var(--primary-green);
+            font-size: 2rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .welcome-section p {
+            color: var(--text-light);
+            font-size: 1.1rem;
+        }
+
+        /* Step Indicator */
+        .step-indicator {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+            margin: 2rem 0;
+            flex-wrap: wrap;
+        }
+
+        .step {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.75rem 1.5rem;
+            background: white;
+            border-radius: 30px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            transition: all 0.3s;
+        }
+
+        .step.active {
+            background: var(--secondary-green);
+            color: white;
+            transform: scale(1.05);
+        }
+
+        .step-number {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            background: var(--accent-gold);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+        }
+
+        .step.active .step-number {
+            background: white;
+            color: var(--secondary-green);
+        }
+
+        /* Cards */
+        .card {
+            background: white;
+            border-radius: 16px;
+            padding: 2rem;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+            margin-bottom: 2rem;
+            border: 2px solid transparent;
+            transition: all 0.3s;
+        }
+
+        .card:hover {
+            border-color: var(--secondary-green);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(0,0,0,0.12);
+        }
+
+        .card-title {
+            font-size: 1.5rem;
+            color: var(--primary-green);
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .card-icon {
+            font-size: 2rem;
+        }
+
+        /* Form Elements */
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-label {
+            display: block;
+            font-weight: 600;
+            color: var(--text-dark);
+            margin-bottom: 0.5rem;
+            font-size: 1rem;
+        }
+
+        .required {
+            color: var(--alert-red);
+            margin-left: 0.25rem;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 0.875rem 1rem;
+            border: 2px solid var(--border);
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: all 0.3s;
+            background: var(--background);
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: var(--secondary-green);
+            background: white;
+        }
+
+        /* Button Group for Radio Options */
+        .btn-group {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            gap: 0.75rem;
+        }
+
+        .btn-radio {
+            position: relative;
+        }
+
+        .btn-radio input {
+            position: absolute;
+            opacity: 0;
+        }
+
+        .btn-radio label {
+            display: block;
+            padding: 1rem;
+            background: var(--background);
+            border: 2px solid var(--border);
+            border-radius: 8px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: 500;
+        }
+
+        .btn-radio input:checked + label {
+            background: var(--secondary-green);
+            color: white;
+            border-color: var(--secondary-green);
+            transform: scale(1.05);
+        }
+
+        .btn-radio label:hover {
+            border-color: var(--secondary-green);
+        }
+
+        /* Buttons */
+        .btn {
+            padding: 1rem 2rem;
+            border: none;
+            border-radius: 8px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            justify-content: center;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--secondary-green) 0%, var(--primary-green) 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(74, 124, 47, 0.3);
+        }
+
+        .btn-secondary {
+            background: var(--background);
+            color: var(--text-dark);
+            border: 2px solid var(--border);
+        }
+
+        .btn-secondary:hover {
+            border-color: var(--secondary-green);
+            background: white;
+        }
+
+        .btn-full {
+            width: 100%;
+        }
+
+        /* Results Section */
+        .results-container {
+            display: none;
+        }
+
+        .results-container.show {
+            display: block;
+        }
+
+        .crop-recommendation {
+            background: linear-gradient(135deg, #E8F5E9 0%, #F1F8E9 100%);
+            padding: 1.5rem;
+            border-radius: 12px;
+            margin-bottom: 1rem;
+            border-left: 4px solid var(--secondary-green);
+            transition: all 0.3s;
+            cursor: pointer;
+        }
+
+        .crop-recommendation:hover {
+            transform: translateX(8px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+
+        .crop-recommendation h3 {
+            color: var(--primary-green);
+            font-size: 1.3rem;
+            margin-bottom: 0.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .crop-badge {
+            background: var(--accent-gold);
+            color: white;
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+
+        /* Advisory Sections */
+        .advisory-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 1.5rem;
+            margin-top: 2rem;
+        }
+
+        .advisory-card {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 12px;
+            border: 2px solid var(--border);
+            transition: all 0.3s;
+        }
+
+        .advisory-card:hover {
+            border-color: var(--secondary-green);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+
+        .advisory-card h4 {
+            color: var(--primary-green);
+            margin-bottom: 1rem;
+            font-size: 1.1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .advisory-content {
+            color: var(--text-dark);
+            line-height: 1.8;
+        }
+
+        /* Memory/History Section */
+        .memory-section {
+            background: #FFF9E6;
+            padding: 1.5rem;
+            border-radius: 12px;
+            margin-top: 2rem;
+            border-left: 4px solid var(--accent-gold);
+        }
+
+        .memory-section h4 {
+            color: var(--earth-brown);
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .memory-item {
+            padding: 0.5rem 0;
+            border-bottom: 1px solid #E0E0E0;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .memory-item:last-child {
+            border-bottom: none;
+        }
+
+        .memory-key {
+            font-weight: 600;
+            color: var(--earth-brown);
+        }
+
+        /* Symptom Input Section */
+        .symptom-section {
+            background: #FFF3E0;
+            padding: 1.5rem;
+            border-radius: 12px;
+            margin-top: 1.5rem;
+            border-left: 4px solid var(--alert-red);
+        }
+
+        /* Hidden class */
+        .hidden {
+            display: none;
+        }
+
+        /* Loading Animation */
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 2rem;
+        }
+
+        .loading.show {
+            display: block;
+        }
+
+        .spinner {
+            border: 4px solid var(--border);
+            border-top: 4px solid var(--secondary-green);
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 1rem;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .header-content {
+                flex-direction: column;
+                gap: 1rem;
+            }
+
+            .logo {
+                font-size: 1.5rem;
+            }
+
+            .step-indicator {
+                flex-direction: column;
+            }
+
+            .btn-group {
+                grid-template-columns: 1fr;
+            }
+
+            .advisory-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Success message */
+        .success-message {
+            background: linear-gradient(135deg, #C8E6C9 0%, #A5D6A7 100%);
+            color: var(--primary-green);
+            padding: 1rem;
+            border-radius: 8px;
+            text-align: center;
+            font-weight: 600;
+            margin-bottom: 1.5rem;
+            display: none;
+        }
+
+        .success-message.show {
+            display: block;
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <div class="header">
+        <div class="header-content">
+            <div class="logo">
+                <span class="logo-icon">🌾</span>
+                <div>
+                    <div>AgroGuide AI</div>
+                    <div style="font-size: 0.6em; opacity: 0.9;">Maharashtra Agricultural Advisor</div>
+                </div>
+            </div>
+            <div class="offline-badge">
+                <span>⚡</span>
+                <span>Offline Mode Active</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="container">
+        <!-- Welcome Section -->
+        <div class="welcome-section">
+            <h1>Welcome to AgroGuide AI</h1>
+            <p>Your intelligent offline agricultural advisor for Maharashtra farming</p>
+        </div>
+
+        <!-- Step Indicator -->
+        <div class="step-indicator">
+            <div class="step active" id="step1">
+                <span class="step-number">1</span>
+                <span>Field Info</span>
+            </div>
+            <div class="step" id="step2">
+                <span class="step-number">2</span>
+                <span>Select Crop</span>
+            </div>
+            <div class="step" id="step3">
+                <span class="step-number">3</span>
+                <span>Get Advisory</span>
+            </div>
+        </div>
+
+        <!-- Input Form -->
+        <div class="card" id="inputCard">
+            <h2 class="card-title">
+                <span class="card-icon">🌍</span>
+                Tell Us About Your Field
+            </h2>
+
+            <form id="farmInputForm">
+                <!-- Season -->
+                <div class="form-group">
+                    <label class="form-label">
+                        Season <span class="required">*</span>
+                    </label>
+                    <div class="btn-group">
+                        <div class="btn-radio">
+                            <input type="radio" name="season" value="Kharif" id="kharif" required>
+                            <label for="kharif">🌧️ Kharif<br><small>(Jun-Oct)</small></label>
+                        </div>
+                        <div class="btn-radio">
+                            <input type="radio" name="season" value="Rabi" id="rabi">
+                            <label for="rabi">❄️ Rabi<br><small>(Nov-Mar)</small></label>
+                        </div>
+                        <div class="btn-radio">
+                            <input type="radio" name="season" value="Summer" id="summer">
+                            <label for="summer">☀️ Summer<br><small>(Apr-May)</small></label>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Soil Type -->
+                <div class="form-group">
+                    <label class="form-label" for="soil">
+                        Soil Type <span class="required">*</span>
+                    </label>
+                    <select class="form-control" id="soil" name="soil" required>
+                        <option value="">Select soil type...</option>
+                        <option value="Black">🟤 Black Soil (काळी माती)</option>
+                        <option value="Loamy">🟫 Loamy Soil (दोमट माती)</option>
+                        <option value="Alluvial">🏜️ Alluvial Soil (जलोढ माती)</option>
+                        <option value="Sandy Loam">🏖️ Sandy Loam (वाळूमय दोमट)</option>
+                        <option value="Laterite">🔴 Laterite Soil (लॅटेराईट)</option>
+                        <option value="Red">🟠 Red Soil (लाल माती)</option>
+                    </select>
+                </div>
+
+                <!-- Rainfall -->
+                <div class="form-group">
+                    <label class="form-label">
+                        Rainfall Level <span class="required">*</span>
+                    </label>
+                    <div class="btn-group">
+                        <div class="btn-radio">
+                            <input type="radio" name="rainfall" value="Low" id="low">
+                            <label for="low">💧 Low<br><small>(< 75cm)</small></label>
+                        </div>
+                        <div class="btn-radio">
+                            <input type="radio" name="rainfall" value="Medium" id="medium">
+                            <label for="medium">💧💧 Medium<br><small>(75-150cm)</small></label>
+                        </div>
+                        <div class="btn-radio">
+                            <input type="radio" name="rainfall" value="High" id="high">
+                            <label for="high">💧💧💧 High<br><small>(> 150cm)</small></label>
+                        </div>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn btn-primary btn-full">
+                    Get Crop Recommendations 🌱
+                </button>
+            </form>
+        </div>
+
+        <!-- Loading -->
+        <div class="loading" id="loading">
+            <div class="spinner"></div>
+            <p>Analyzing your field conditions...</p>
+        </div>
+
+        <!-- Crop Selection -->
+        <div class="results-container" id="cropSelection">
+            <div class="card">
+                <h2 class="card-title">
+                    <span class="card-icon">✅</span>
+                    Recommended Crops
+                </h2>
+                <div class="success-message show">
+                    Analysis complete! Select a crop below for detailed advisory
+                </div>
+                <div id="cropRecommendations"></div>
+            </div>
+        </div>
+
+        <!-- Advisory Results -->
+        <div class="results-container" id="advisoryResults">
+            <div class="card">
+                <h2 class="card-title">
+                    <span class="card-icon">📋</span>
+                    <span id="selectedCropName">Crop Advisory Report</span>
+                </h2>
+
+                <div class="advisory-grid">
+                    <!-- Irrigation -->
+                    <div class="advisory-card">
+                        <h4>💧 Irrigation Guidance</h4>
+                        <div class="advisory-content" id="irrigationAdvice"></div>
+                    </div>
+
+                    <!-- Fertilizer -->
+                    <div class="advisory-card">
+                        <h4>🧪 Fertilizer Schedule</h4>
+                        <div class="advisory-content" id="fertilizerAdvice"></div>
+                    </div>
+
+                    <!-- Harvest -->
+                    <div class="advisory-card">
+                        <h4>🌾 Harvesting Guide</h4>
+                        <div class="advisory-content" id="harvestAdvice"></div>
+                    </div>
+                </div>
+
+                <!-- Symptom Input -->
+                <div class="symptom-section">
+                    <h4 style="color: var(--alert-red); margin-bottom: 1rem;">
+                        <span>🐛</span> Having Pest/Disease Issues?
+                    </h4>
+                    <div class="form-group">
+                        <label class="form-label">Describe the symptoms you're seeing:</label>
+                        <input type="text" class="form-control" id="symptomInput" 
+                               placeholder="e.g., yellow leaves, holes on leaves, sticky leaves...">
+                    </div>
+                    <button class="btn btn-primary" onclick="getPestAdvice()">
+                        Get Pest Control Advice 🔍
+                    </button>
+                    <div id="pestAdvice" style="margin-top: 1rem; display: none;">
+                        <div class="advisory-card" style="border-color: var(--alert-red);">
+                            <h4>🐛 Pest/Disease Solution</h4>
+                            <div class="advisory-content" id="pestAdviceContent"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Memory/History -->
+                <div class="memory-section">
+                    <h4>
+                        <span>📝</span> Your Session Summary
+                    </h4>
+                    <div id="memoryContent"></div>
+                </div>
+
+                <div style="margin-top: 2rem; display: flex; gap: 1rem; flex-wrap: wrap;">
+                    <button class="btn btn-secondary" onclick="resetForm()">
+                        ← Start New Query
+                    </button>
+                    <button class="btn btn-primary" onclick="window.print()">
+                        🖨️ Print Advisory
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Knowledge Base (matching your Python backend)
+        const cropKnowledge = {
+            "Soybean": {
+                "season": "Kharif",
+                "soil": ["Black", "Loamy"],
+                "rainfall": ["Medium", "High"],
+                "irrigation": "Usually rainfed. Provide 1-2 irrigation if rainfall is low.",
+                "fertilizer": "Use NPK (20:60:40 kg/ha). Apply compost before sowing.",
+                "pests": {
+                    "yellow leaves": "Possible nutrient deficiency or water stress. Use balanced fertilizer and proper irrigation.",
+                    "holes on leaves": "Leaf eating caterpillar. Use Neem oil spray or recommended pesticide."
+                },
+                "harvest": "Harvest after 90-110 days when pods turn brown."
+            },
+            "Cotton": {
+                "season": "Kharif",
+                "soil": ["Black"],
+                "rainfall": ["Medium"],
+                "irrigation": "Irrigate every 7-10 days in dry periods. Avoid waterlogging.",
+                "fertilizer": "Apply FYM + NPK (60:30:30 kg/ha). Split nitrogen doses.",
+                "pests": {
+                    "boll damage": "Bollworm attack. Use pheromone traps + recommended pesticide.",
+                    "sticky leaves": "Whitefly infestation. Use yellow sticky traps + spray neem-based insecticide."
+                },
+                "harvest": "Pick cotton bolls when fully opened. Multiple pickings required."
+            },
+            "Sugarcane": {
+                "season": "All",
+                "soil": ["Black", "Alluvial", "Loamy"],
+                "rainfall": ["Low", "Medium", "High"],
+                "irrigation": "Regular irrigation required every 7-12 days depending on soil.",
+                "fertilizer": "High nutrient crop. Apply NPK (250:115:115 kg/ha) in split doses.",
+                "pests": {
+                    "dead heart": "Shoot borer. Remove infected shoots and apply recommended control.",
+                    "white patches": "Fungal infection. Use fungicide spray."
+                },
+                "harvest": "Harvest after 10-14 months depending on variety."
+            },
+            "Wheat": {
+                "season": "Rabi",
+                "soil": ["Loamy", "Alluvial"],
+                "rainfall": ["Low", "Medium"],
+                "irrigation": "Irrigate at crown root initiation, tillering, flowering and grain filling stage.",
+                "fertilizer": "Apply NPK (120:60:40 kg/ha). Split nitrogen.",
+                "pests": {
+                    "rust spots": "Rust disease. Use resistant varieties and fungicide spray.",
+                    "yellowing": "Nitrogen deficiency. Apply urea in split dose."
+                },
+                "harvest": "Harvest after 110-130 days when grains are hard."
+            },
+            "Onion": {
+                "season": "Rabi",
+                "soil": ["Loamy", "Sandy Loam"],
+                "rainfall": ["Low", "Medium"],
+                "irrigation": "Frequent light irrigation every 5-7 days.",
+                "fertilizer": "Apply FYM + NPK (100:50:50 kg/ha).",
+                "pests": {
+                    "leaf curling": "Thrips attack. Use neem spray or insecticide.",
+                    "rotting": "Fungal rot. Improve drainage + fungicide."
+                },
+                "harvest": "Harvest when tops fall and bulbs mature (90-120 days)."
+            }
+        };
+
+        // Memory storage
+        let memory = {};
+        let selectedCrop = null;
+
+        // Form submission
+        document.getElementById('farmInputForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const season = document.querySelector('input[name="season"]:checked').value;
+            const soil = document.getElementById('soil').value;
+            const rainfall = document.querySelector('input[name="rainfall"]:checked').value;
+
+            // Store in memory
+            memory.Season = season;
+            memory.Soil = soil;
+            memory.Rainfall = rainfall;
+
+            // Show loading
+            document.getElementById('inputCard').style.display = 'none';
+            document.getElementById('loading').classList.add('show');
+
+            // Simulate processing
+            setTimeout(() => {
+                recommendCrops(season, soil, rainfall);
+                document.getElementById('loading').classList.remove('show');
+                document.getElementById('cropSelection').classList.add('show');
+                updateStepIndicator(2);
+            }, 1000);
+        });
+
+        // Crop recommendation logic
+        function recommendCrops(season, soil, rainfall) {
+            const recommendations = [];
+            
+            for (const [crop, info] of Object.entries(cropKnowledge)) {
+                if ((info.season === season || info.season === "All") &&
+                    info.soil.includes(soil) &&
+                    info.rainfall.includes(rainfall)) {
+                    recommendations.push(crop);
+                }
+            }
+
+            const container = document.getElementById('cropRecommendations');
+            
+            if (recommendations.length === 0) {
+                container.innerHTML = `
+                    <div class="crop-recommendation" style="background: #FFEBEE;">
+                        <h3>❌ No exact match found</h3>
+                        <p>Try adjusting your soil type or season values for better recommendations.</p>
+                    </div>
+                `;
+            } else {
+                container.innerHTML = recommendations.map((crop, index) => `
+                    <div class="crop-recommendation" onclick="selectCrop('${crop}')">
+                        <h3>
+                            ${index + 1}. ${crop}
+                            <span class="crop-badge">Recommended</span>
+                        </h3>
+                        <p>Click to view detailed agricultural advisory for ${crop}</p>
+                    </div>
+                `).join('');
+            }
+        }
+
+        // Select crop and show advisory
+        function selectCrop(crop) {
+            selectedCrop = crop;
+            memory['Chosen Crop'] = crop;
+
+            // Update display
+            document.getElementById('selectedCropName').textContent = `${crop} Advisory Report`;
+            document.getElementById('irrigationAdvice').textContent = cropKnowledge[crop].irrigation;
+            document.getElementById('fertilizerAdvice').textContent = cropKnowledge[crop].fertilizer;
+            document.getElementById('harvestAdvice').textContent = cropKnowledge[crop].harvest;
+
+            // Update memory
+            updateMemory();
+
+            // Show advisory
+            document.getElementById('cropSelection').classList.remove('show');
+            document.getElementById('advisoryResults').classList.add('show');
+            updateStepIndicator(3);
+
+            // Scroll to top
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // Pest advice
+        function getPestAdvice() {
+            const symptom = document.getElementById('symptomInput').value.toLowerCase().trim();
+            
+            if (!symptom) {
+                alert('Please describe the symptoms you are seeing');
+                return;
+            }
+
+            memory['Symptom'] = symptom;
+            
+            const pests = cropKnowledge[selectedCrop].pests;
+            let advice = "No matching symptom found in knowledge base. Suggest contacting local agriculture officer.";
+
+            for (const [key, value] of Object.entries(pests)) {
+                if (symptom.includes(key)) {
+                    advice = value;
+                    break;
+                }
+            }
+
+            document.getElementById('pestAdviceContent').textContent = advice;
+            document.getElementById('pestAdvice').style.display = 'block';
+            updateMemory();
+        }
+
+        // Update memory display
+        function updateMemory() {
+            const memoryContent = document.getElementById('memoryContent');
+            memoryContent.innerHTML = Object.entries(memory).map(([key, value]) => `
+                <div class="memory-item">
+                    <span class="memory-key">${key}:</span>
+                    <span>${value}</span>
+                </div>
+            `).join('');
+        }
+
+        // Update step indicator
+        function updateStepIndicator(step) {
+            document.querySelectorAll('.step').forEach((el, index) => {
+                if (index + 1 <= step) {
+                    el.classList.add('active');
+                } else {
+                    el.classList.remove('active');
+                }
+            });
+        }
+
+        // Reset form
+        function resetForm() {
+            location.reload();
+        }
+    </script>
+</body>
+</html>
